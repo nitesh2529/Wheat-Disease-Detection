@@ -1,0 +1,14 @@
+Wheat Disease Detection — Classification Report
+==================================================
+
+              precision    recall  f1-score   support
+
+  brown_rust     0.9538    0.9841    0.9688       189
+     healthy     0.9957    0.9750    0.9853       240
+  loose_smut     1.0000    1.0000    1.0000       140
+    septoria     0.8226    0.9623    0.8870        53
+ yellow_rust     0.9850    0.9381    0.9610       210
+
+    accuracy                         0.9712       832
+   macro avg     0.9514    0.9719    0.9604       832
+weighted avg     0.9732    0.9712    0.9716       832

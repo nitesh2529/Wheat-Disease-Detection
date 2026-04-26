@@ -1,0 +1,20 @@
+{
+  "test_loss": 0.16261626780033112,
+  "test_accuracy": 0.9711538553237915,
+  "phase1_best_val": 0.9261501431465149,
+  "phase2_best_val": 0.9757869243621826,
+  "classes": [
+    "brown_rust",
+    "healthy",
+    "loose_smut",
+    "septoria",
+    "yellow_rust"
+  ],
+  "class_weights": {
+    "brown_rust": 0.879,
+    "healthy": 0.6942,
+    "loose_smut": 1.1868,
+    "septoria": 3.1664,
+    "yellow_rust": 0.7916
+  }
+}

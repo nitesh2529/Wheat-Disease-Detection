@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>WheatGuard — Disease Detection</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-0:#0b110d;--bg-1:#111a13;--bg-2:#182019;--bg-card:#1a2620;
+  --gold:#d4a843;--gold-light:#e8c576;--gold-dim:#8a6a20;
+  --green:#3d7a4e;--green-light:#52a868;--green-dim:#1f3d28;
+  --red:#c0392b;--red-light:#e74c3c;
+  --text-0:#f0ead8;--text-1:#b8b09a;--text-2:#7a7060;
+  --border:rgba(212,168,67,0.15);--border-2:rgba(212,168,67,0.30);
+  --radius:16px;--radius-sm:10px;
+  --glow-gold:0 0 40px rgba(212,168,67,0.15);
+  --glow-green:0 0 40px rgba(61,122,78,0.2);
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg-0);color:var(--text-0);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.6}
+.blob{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0}
+.b1{width:600px;height:600px;background:radial-gradient(circle,rgba(61,122,78,.12),transparent 70%);top:-200px;left:-200px}
+.b2{width:500px;height:500px;background:radial-gradient(circle,rgba(212,168,67,.08),transparent 70%);bottom:-100px;right:-100px}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 24px 80px}
+
+/* HEADER */
+header{display:flex;align-items:center;justify-content:space-between;padding:32px 0 48px;border-bottom:1px solid var(--border);margin-bottom:56px;animation:fadeDown .7s ease both}
+.logo{display:flex;align-items:center;gap:14px}
+.logo-icon{width:46px;height:46px;background:linear-gradient(135deg,var(--green),var(--gold-dim));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:var(--glow-green)}
+.logo h1{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;letter-spacing:-.3px}
+.logo span{font-size:11px;color:var(--gold);letter-spacing:2.5px;text-transform:uppercase;font-weight:500;display:block}
+.badge{display:flex;align-items:center;gap:8px;background:var(--green-dim);border:1px solid var(--border-2);border-radius:999px;padding:8px 16px;font-size:12px;color:var(--green-light);font-weight:500}
+.badge::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--green-light);animation:pulse 2s infinite}
+
+/* HERO */
+.hero{text-align:center;margin-bottom:64px;animation:fadeUp .8s .1s ease both}
+.eyebrow{display:inline-block;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:18px;font-weight:500}
+.hero h2{font-family:'Playfair Display',serif;font-size:clamp(32px,5vw,52px);font-weight:700;line-height:1.15;margin-bottom:18px}
+.hero h2 em{font-style:italic;color:var(--gold-light)}
+.hero p{font-size:16px;color:var(--text-1);max-width:520px;margin:0 auto;line-height:1.7;font-weight:300}
+
+/* UPLOAD CARD */
+.upload-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:40px;margin-bottom:20px;box-shadow:var(--glow-green);animation:fadeUp .8s .2s ease both;transition:border-color .3s}
+.upload-card:hover{border-color:var(--border-2)}
+.drop-zone{border:2px dashed var(--border-2);border-radius:var(--radius-sm);padding:52px 24px;text-align:center;transition:all .3s;position:relative;background:var(--bg-1)}
+.drop-zone.drag-over{border-color:var(--gold);transform:scale(1.01)}
+.drop-icon{width:64px;height:64px;margin:0 auto 20px;background:linear-gradient(135deg,var(--green-dim),rgba(212,168,67,.1));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;border:1px solid var(--border-2)}
+.drop-zone h3{font-family:'Playfair Display',serif;font-size:19px;margin-bottom:8px}
+.drop-zone p{font-size:13px;color:var(--text-2);margin-bottom:20px}
+.btn-browse{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--green),var(--green-light));color:#fff;border:none;border-radius:999px;padding:11px 24px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .25s;box-shadow:0 4px 20px rgba(61,122,78,.3);position:relative;z-index:10}
+.btn-browse:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(61,122,78,.4)}
+.img-preview{margin-top:24px;display:none;align-items:center;gap:20px;padding:16px;background:var(--bg-0);border-radius:var(--radius-sm);border:1px solid var(--border)}
+.img-preview.show{display:flex}
+.prev-thumb{width:80px;height:80px;border-radius:10px;object-fit:cover;border:2px solid var(--border-2);flex-shrink:0}
+.prev-info{flex:1}
+.prev-name{font-size:14px;font-weight:500;margin-bottom:4px;font-family:'DM Mono',monospace}
+.prev-size{font-size:12px;color:var(--text-2)}
+.btn-clear{width:32px;height:32px;border-radius:50%;background:rgba(192,57,43,.15);border:1px solid rgba(192,57,43,.3);color:var(--red-light);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .2s;flex-shrink:0}
+.btn-clear:hover{background:rgba(192,57,43,.3);transform:rotate(90deg)}
+
+/* ANALYSE BTN */
+.btn-analyse{width:100%;padding:18px;background:linear-gradient(135deg,var(--gold-dim),var(--gold));border:none;border-radius:var(--radius-sm);color:var(--bg-0);font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 24px rgba(212,168,67,.25);margin-bottom:32px;animation:fadeUp .8s .3s ease both}
+.btn-analyse:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 36px rgba(212,168,67,.4);background:linear-gradient(135deg,var(--gold),var(--gold-light))}
+.btn-analyse:disabled{opacity:.4;cursor:not-allowed}
+.spinner{width:18px;height:18px;border:2px solid rgba(11,17,13,.3);border-top-color:var(--bg-0);border-radius:50%;animation:spin .8s linear infinite;display:none}
+
+/* RESULTS */
+#results{display:none;animation:fadeUp .6s ease both}
+#results.show{display:block}
+.results-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+@media(max-width:700px){.results-grid{grid-template-columns:1fr}}
+
+/* CARDS */
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;position:relative;overflow:hidden}
+.card-top-bar{position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:var(--radius) var(--radius) 0 0}
+.clabel{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.clabel::before{content:'';width:14px;height:1px;background:var(--gold-dim)}
+.disease-name{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;margin-bottom:6px;line-height:1.2;text-transform:capitalize}
+.disease-name.h{color:var(--green-light)}
+.disease-name.d{color:var(--gold-light)}
+.disease-sub{font-size:12px;color:var(--text-2);margin-bottom:24px;font-style:italic}
+.conf-wrap{display:flex;align-items:center;gap:20px}
+.ring-wrap{position:relative;flex-shrink:0}
+.ring{width:80px;height:80px;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--bg-2);stroke-width:7}
+.ring-fill{fill:none;stroke-width:7;stroke-linecap:round;stroke-dasharray:207;stroke-dashoffset:207;transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1)}
+.ring-lbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:14px;font-weight:500;transform:rotate(90deg)}
+.conf-info p{font-size:12px;color:var(--text-2);margin-bottom:4px}
+.conf-info strong{font-size:22px;font-family:'DM Mono',monospace;color:var(--gold-light)}
+.status{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:500;margin-top:20px}
+.status.h{background:rgba(82,168,104,.12);border:1px solid rgba(82,168,104,.3);color:var(--green-light)}
+.status.d{background:rgba(212,168,67,.12);border:1px solid rgba(212,168,67,.3);color:var(--gold)}
+
+/* PROB BARS */
+.prob-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.prob-row:last-child{margin-bottom:0}
+.prob-lbl{width:110px;font-size:12px;color:var(--text-1);flex-shrink:0}
+.prob-bg{flex:1;height:6px;background:var(--bg-2);border-radius:999px;overflow:hidden}
+.prob-bar{height:100%;border-radius:999px;width:0%;transition:width 1s cubic-bezier(.4,0,.2,1)}
+.prob-val{width:44px;text-align:right;font-family:'DM Mono',monospace;font-size:12px;color:var(--text-1);flex-shrink:0}
+
+/* CM CARD */
+.cm-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;margin-bottom:20px}
+.cm-card img{width:100%;border-radius:var(--radius-sm);border:1px solid var(--border);margin-top:16px}
+
+/* TREATMENT */
+.treat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;margin-bottom:20px;position:relative;overflow:hidden}
+.treat-card::after{content:'🌿';position:absolute;bottom:-10px;right:20px;font-size:80px;opacity:.04;pointer-events:none}
+.sec-title{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.sec-title h3{font-family:'Playfair Display',serif;font-size:17px;font-weight:600}
+.sec-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.ic-g{background:rgba(61,122,78,.2)}
+.ic-b{background:rgba(52,152,219,.15)}
+.skel{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.skel-line{height:12px;background:linear-gradient(90deg,var(--bg-2) 25%,var(--bg-1) 50%,var(--bg-2) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px}
+.skel-line:nth-child(1){width:90%}.skel-line:nth-child(2){width:75%}.skel-line:nth-child(3){width:85%}.skel-line:nth-child(4){width:60%}
+.treat-text{font-size:14px;color:var(--text-1);line-height:1.85;display:none;margin-top:16px}
+.treat-text strong,.treat-text b{color:var(--gold-light);font-weight:600}
+
+footer{text-align:center;padding:32px 0 0;border-top:1px solid var(--border);color:var(--text-2);font-size:12px;margin-top:64px}
+footer span{color:var(--gold-dim)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+
+<!-- FILE INPUT: completely outside everything, at top level -->
+<input type="file" id="fileInput" accept="image/*" style="display:none"/>
+
+<div class="wrap">
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🌾</div>
+    <div>
+      <h1>WheatGuard</h1>
+      <span>AI Disease Detection</span>
+    </div>
+  </div>
+  <div class="badge">Model Online · 97.12% Accuracy</div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="eyebrow">EfficientNetB3 · Transfer Learning</div>
+  <h2>Detect <em>wheat diseases</em><br/>in seconds</h2>
+  <p>Upload a photograph of a wheat leaf and our AI model will instantly identify the disease, confidence score, and provide expert treatment recommendations.</p>
+</div>
+
+<!-- UPLOAD -->
+<div class="upload-card">
+  <div class="drop-zone" id="dropZone">
+    <div class="drop-icon">🍃</div>
+    <h3>Drop your wheat leaf image here</h3>
+    <p>Supports JPG, PNG, WEBP · Max 10MB</p>
+    <button type="button" class="btn-browse" id="browseBtn">📂 Browse Image</button>
+  </div>
+  <div class="img-preview" id="imgPreview">
+    <img class="prev-thumb" id="prevThumb" src="" alt="preview"/>
+    <div class="prev-info">
+      <div class="prev-name" id="prevName">—</div>
+      <div class="prev-size" id="prevSize">—</div>
+    </div>
+    <button class="btn-clear" id="clearBtn">✕</button>
+  </div>
+</div>
+
+<!-- ANALYSE BTN -->
+<button class="btn-analyse" id="analyseBtn" disabled>
+  <div class="spinner" id="spinner"></div>
+  <span id="btnIcon">🔬</span>
+  <span id="btnTxt">Analyse Leaf</span>
+</button>
+
+<!-- RESULTS -->
+<div id="results">
+  <div class="results-grid">
+
+    <!-- Prediction -->
+    <div class="card">
+      <div class="card-top-bar"></div>
+      <div class="clabel">Prediction Result</div>
+      <div class="disease-name" id="disName">—</div>
+      <div class="disease-sub" id="disSub">—</div>
+      <div class="conf-wrap">
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 80 80">
+            <circle class="ring-bg" cx="40" cy="40" r="33"/>
+            <circle class="ring-fill" id="ringFill" cx="40" cy="40" r="33" stroke="url(#rg)"/>
+            <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#3d7a4e"/>
+              <stop offset="100%" stop-color="#d4a843"/>
+            </linearGradient></defs>
+          </svg>
+          <div class="ring-lbl" id="ringLbl">0%</div>
+        </div>
+        <div class="conf-info">
+          <p>Confidence Score</p>
+          <strong id="confScore">—</strong>
+        </div>
+      </div>
+      <div class="status" id="statusBadge">—</div>
+    </div>
+
+    <!-- Probabilities -->
+    <div class="card">
+      <div class="clabel">Class Probabilities</div>
+      <div id="probBars"></div>
+    </div>
+
+  </div>
+
+  <!-- Confusion Matrix -->
+  <div class="cm-card">
+    <div class="sec-title">
+      <div class="sec-icon ic-b">📊</div>
+      <h3>Model Confusion Matrix</h3>
+    </div>
+    <p style="font-size:13px;color:var(--text-2);margin-top:4px">Overall test set performance across all 5 disease classes</p>
+    <img src="/confusion-matrix" alt="Confusion Matrix" onerror="this.style.display='none'"/>
+  </div>
+
+  <!-- Treatment -->
+  <div class="treat-card">
+    <div class="sec-title">
+      <div class="sec-icon ic-g">💊</div>
+      <h3>AI Treatment Recommendation</h3>
+    </div>
+    <p style="font-size:13px;color:var(--text-2);margin-top:4px">Powered by Groq · Llama 3 70B</p>
+    <div class="skel" id="treatSkel">
+      <div class="skel-line"></div><div class="skel-line"></div>
+      <div class="skel-line"></div><div class="skel-line"></div>
+    </div>
+    <div class="treat-text" id="treatText"></div>
+  </div>
+</div>
+
+<footer><p>WheatGuard &mdash; College Project &nbsp;·&nbsp; EfficientNetB3 + Groq AI &nbsp;·&nbsp; Built with <span>FastAPI</span></p></footer>
+</div>
+
+<script>
+const LABELS  = {brown_rust:'Brown Rust',healthy:'Healthy',loose_smut:'Loose Smut',septoria:'Septoria Blight',yellow_rust:'Yellow Rust'};
+const SCIENCE = {brown_rust:'Puccinia triticina',healthy:'No disease detected',loose_smut:'Ustilago tritici',septoria:'Septoria tritici blotch',yellow_rust:'Puccinia striiformis'};
+const COLORS  = {brown_rust:'#c0392b',healthy:'#2ecc71',loose_smut:'#8e44ad',septoria:'#e67e22',yellow_rust:'#f1c40f'};
+
+let file = null;
+
+const fileInput  = document.getElementById('fileInput');
+const dropZone   = document.getElementById('dropZone');
+const imgPreview = document.getElementById('imgPreview');
+const prevThumb  = document.getElementById('prevThumb');
+const prevName   = document.getElementById('prevName');
+const prevSize   = document.getElementById('prevSize');
+const clearBtn   = document.getElementById('clearBtn');
+const analyseBtn = document.getElementById('analyseBtn');
+const browseBtn  = document.getElementById('browseBtn');
+
+// Simple direct onclick — most reliable approach
+browseBtn.onclick = function(e) {
+  e.stopPropagation();
+  fileInput.click();
+};
+
+fileInput.addEventListener('change', e => setFile(e.target.files[0]));
+dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('drag-over'); if(e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]); });
+clearBtn.addEventListener('click', clearFile);
+
+function setFile(f) {
+  if (!f || !f.type.startsWith('image/')) return;
+  file = f;
+  const r = new FileReader();
+  r.onload = e => { prevThumb.src = e.target.result; imgPreview.classList.add('show'); };
+  r.readAsDataURL(f);
+  prevName.textContent = f.name;
+  prevSize.textContent = (f.size/1024).toFixed(1) + ' KB';
+  analyseBtn.disabled  = false;
+  document.getElementById('results').classList.remove('show');
+}
+
+function clearFile() {
+  file = null; fileInput.value = '';
+  imgPreview.classList.remove('show');
+  analyseBtn.disabled = true;
+  document.getElementById('results').classList.remove('show');
+}
+
+analyseBtn.addEventListener('click', async () => {
+  if (!file) return;
+  analyseBtn.disabled = true;
+  document.getElementById('spinner').style.display = 'block';
+  document.getElementById('btnIcon').style.display = 'none';
+  document.getElementById('btnTxt').textContent = 'Analysing…';
+
+  try {
+    const fd = new FormData(); fd.append('file', file);
+    const res  = await fetch('/predict', {method:'POST', body:fd});
+    const data = await res.json();
+    
+    if (!res.ok) throw new Error(data.detail || 'Prediction failed');
+
+    // Handle rejected images (not wheat)
+    if (data.rejected) {
+      document.getElementById('results').classList.add('show');
+      document.getElementById('disName').textContent = 'Unknown Image';
+      document.getElementById('disName').className = 'disease-name d';
+      document.getElementById('disSub').textContent = data.rejection_reason;
+      document.getElementById('statusBadge').className = 'status d';
+      document.getElementById('statusBadge').textContent = '✕ Not a wheat leaf';
+      document.getElementById('probBars').innerHTML = `<p style="color:var(--text-2);font-size:13px">${data.message}</p>`;
+      document.getElementById('confScore').textContent = 'N/A';
+      document.getElementById('treatSkel').style.display = 'none';
+      document.getElementById('treatText').innerHTML = '<p style="color:var(--text-2)">No treatment available — image was not recognised as a wheat leaf.</p>';
+      document.getElementById('treatText').style.display = 'block';
+      return;
+    }
+
+    showResults(data);
+    fetchTreatment(data.predicted_class, data.confidence);
+  } catch(e) {
+    alert('Error: ' + e.message);
+  } finally {
+    analyseBtn.disabled = false;
+    document.getElementById('spinner').style.display = 'none';
+    document.getElementById('btnIcon').style.display = 'inline';
+    document.getElementById('btnTxt').textContent = 'Analyse Leaf';
+  }
+});
+
+function showResults(data) {
+  const results = document.getElementById('results');
+  results.classList.add('show');
+
+  const cls   = data.predicted_class;
+  const conf  = data.confidence;
+  const color = COLORS[cls] || '#d4a843';
+
+  const nameEl = document.getElementById('disName');
+  nameEl.textContent = LABELS[cls] || cls;
+  nameEl.className   = 'disease-name ' + (cls === 'healthy' ? 'h' : 'd');
+  document.getElementById('disSub').textContent = SCIENCE[cls] || '';
+
+  const circ = 2 * Math.PI * 33;
+  const fill = document.getElementById('ringFill');
+  fill.style.strokeDasharray  = circ;
+  fill.style.strokeDashoffset = circ;
+  setTimeout(() => { fill.style.strokeDashoffset = circ * (1 - conf/100); }, 100);
+  document.getElementById('ringLbl').textContent   = Math.round(conf) + '%';
+  document.getElementById('confScore').textContent = conf.toFixed(2) + '%';
+
+  const badge = document.getElementById('statusBadge');
+  if (cls === 'healthy') {
+    badge.className = 'status h'; badge.textContent = '✓ Crop is Healthy';
+  } else {
+    badge.className = 'status d'; badge.textContent = '⚠ Disease Detected';
+  }
+
+  const pc = document.getElementById('probBars');
+  pc.innerHTML = '';
+  Object.entries(data.probabilities).sort((a,b) => b[1]-a[1]).forEach(([lbl,val],i) => {
+    const row = document.createElement('div');
+    row.className = 'prob-row';
+    row.style.cssText = `animation:slideIn .4s ${i*.07}s ease both`;
+    row.innerHTML = `
+      <div class="prob-lbl">${LABELS[lbl]||lbl}</div>
+      <div class="prob-bg"><div class="prob-bar" id="b-${lbl}" style="background:${lbl===cls?color:'var(--green-dim)'}"></div></div>
+      <div class="prob-val">${val.toFixed(1)}%</div>`;
+    pc.appendChild(row);
+    setTimeout(() => { document.getElementById('b-'+lbl).style.width = Math.min(val,100)+'%'; }, 150+i*70);
+  });
+
+  document.getElementById('treatSkel').style.display = 'flex';
+  document.getElementById('treatText').style.display = 'none';
+  document.getElementById('treatText').innerHTML = '';
+
+  setTimeout(() => results.scrollIntoView({behavior:'smooth',block:'start'}), 100);
+}
+
+async function fetchTreatment(disease, confidence) {
+  try {
+    const res  = await fetch('/treatment', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({disease, confidence})
+    });
+    const data = await res.json();
+    document.getElementById('treatSkel').style.display = 'none';
+    const el = document.getElementById('treatText');
+    el.innerHTML = fmt(data.treatment || 'No treatment available.');
+    el.style.display = 'block';
+  } catch(e) {
+    document.getElementById('treatSkel').style.display = 'none';
+    const el = document.getElementById('treatText');
+    el.textContent = 'Could not fetch treatment. Check your Groq API key in app.py.';
+    el.style.display = 'block';
+  }
+}
+
+function fmt(t) {
+  return t
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g,'<em>$1</em>')
+    .replace(/^#{1,3}\s+(.+)$/gm,'<strong style="color:var(--gold-light);font-size:15px;display:block;margin:12px 0 4px">$1</strong>')
+    .replace(/^[-•]\s+(.+)$/gm,'<div style="display:flex;gap:8px;margin:4px 0"><span style="color:var(--gold);flex-shrink:0">›</span><span>$1</span></div>')
+    .replace(/\n\n/g,'<br/><br/>').replace(/\n/g,'<br/>');
+}
+</script>
+</body>
+</html>
