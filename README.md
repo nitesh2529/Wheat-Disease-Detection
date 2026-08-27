@@ -3,7 +3,7 @@
 AI-powered wheat disease detection using EfficientNetB3.
 
 ## Results
-- Test Accuracy : **97.12%**
+- Test Accuracy : **97%**
 - Model : EfficientNetB3 (Transfer Learning)
 - Classes : Brown Rust | Healthy | Loose Smut | Septoria | Yellow Rust
 
